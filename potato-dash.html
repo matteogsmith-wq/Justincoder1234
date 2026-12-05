@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Potato Dash — Reality Glitch</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#070b1b;color:#e9fbff;font-family:system-ui,Arial;display:grid;place-items:center;min-height:100vh;padding:14px}
+main{width:min(100%,560px)}header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 2px 10px}h1{font-size:clamp(22px,6vw,34px);margin:0;letter-spacing:1px;color:#8fffea;text-shadow:2px 2px #a12cff}.stats{display:flex;gap:8px;font-weight:800}.pill{background:#111b36;border:1px solid #31527b;border-radius:12px;padding:7px 11px}
+canvas{display:block;width:100%;aspect-ratio:4/5;background:#0a1530;border:2px solid #36e6d1;border-radius:16px;box-shadow:0 0 25px #15d9ce55;touch-action:none}
+.controls{display:flex;gap:12px;margin-top:12px}.controls button, #start{border:1px solid #46e9dc;background:#14294a;color:white;border-radius:14px;font-size:22px;font-weight:900;padding:14px;flex:1;touch-action:none}button:active{background:#285b78;transform:scale(.98)}#start{font-size:17px;background:#642bb4;border-color:#db7bff;margin-top:10px;width:100%}.hint{text-align:center;color:#9eb8d5;font-size:13px;margin:9px 0}
+</style></head>
+<body><main>
+<header><h1>POTATO DASH</h1><div class="stats"><div class="pill">🥔 <span id="score">0</span></div><div class="pill">♥ <span id="lives">3</span></div></div></header>
+<canvas id="game" width="480" height="600" aria-label="Potato Dash game"></canvas>
+<div class="controls"><button id="left" aria-label="Move left">◀</button><button id="right" aria-label="Move right">▶</button></div>
+<button id="start">START GAME</button><p class="hint">Catch potatoes • Dodge glitch orbs • Arrow keys or touch controls</p>
+</main>
+<script>
+(()=>{
+const c=document.getElementById('game'),ctx=c.getContext('2d'),scoreEl=document.getElementById('score'),livesEl=document.getElementById('lives'),startBtn=document.getElementById('start');
+const W=480,H=600;let player,items,score,lives,running,frame,keys={},best=0,flash=0;
+function reset(){player={x:W/2-42,y:H-78,w:84,h:24};items=[];score=0;lives=3;frame=0;flash=0;running=true;scoreEl.textContent=0;livesEl.textContent=3;startBtn.textContent='RESTART';}
+function spawn(){const bad=Math.random()<.27;items.push({x:24+Math.random()*(W-48),y:-24,r:bad?13:15,bad,vy:2.5+Math.random()*2+Math.min(score/20,3),spin:Math.random()*6});}
+function rounded(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill();}
+function drawBg(){ctx.fillStyle='#08152e';ctx.fillRect(0,0,W,H);ctx.strokeStyle='rgba(51,224,220,.14)';ctx.lineWidth=1;for(let x=0;x<W;x+=40){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke()}for(let y=0;y<H;y+=40){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}for(let i=0;i<9;i++){let y=(i*83+frame*1.2)%H;ctx.fillStyle=i%2?'#a64dff':'#38f4d8';ctx.globalAlpha=.25;ctx.fillRect((i*67+frame*.7)%W,y,24,3)}ctx.globalAlpha=1}
+function drawPlayer(){ctx.shadowColor='#36f4dd';ctx.shadowBlur=18;ctx.fillStyle='#35d8bd';rounded(player.x,player.y,player.w,player.h,8);ctx.shadowBlur=0;ctx.fillStyle='#b8fff4';ctx.fillRect(player.x+8,player.y+5,player.w-16,4);ctx.fillStyle='#183d4d';ctx.fillRect(player.x+15,player.y+player.h,player.w-30,7)}
+function drawItem(o){ctx.save();ctx.translate(o.x,o.y);ctx.rotate(Math.sin(o.spin)*.12);if(o.bad){ctx.shadowColor='#ff39a9';ctx.shadowBlur=18;ctx.fillStyle='#ff3f9f';ctx.beginPath();ctx.arc(0,0,o.r,0,Math.PI*2);ctx.fill();ctx.fillStyle='#260d35';ctx.fillRect(-6,-3,4,4);ctx.fillRect(3,-3,4,4);ctx.fillRect(-4,5,9,2)}else{ctx.shadowColor='#ffc857';ctx.shadowBlur=15;ctx.fillStyle='#f4b84d';ctx.beginPath();ctx.ellipse(0,0,o.r,o.r*.8,.2,0,Math.PI*2);ctx.fill();ctx.fillStyle='#5d3419';ctx.fillRect(-6,-3,3,4);ctx.fillRect(4,-3,3,4);ctx.fillRect(-3,5,8,2);ctx.strokeStyle='#67d66e';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(1,-o.r+2);ctx.quadraticCurveTo(5,-o.r-8,10,-o.r-5);ctx.stroke()}ctx.restore()}
+function overlay(title,sub){ctx.fillStyle='rgba(2,6,20,.72)';ctx.fillRect(0,0,W,H);ctx.textAlign='center';ctx.fillStyle='#a7fff2';ctx.font='bold 38px system-ui';ctx.fillText(title,W/2,H/2-18);ctx.fillStyle='white';ctx.font='18px system-ui';ctx.fillText(sub,W/2,H/2+20)}
+function tick(){drawBg();if(running){frame++;if(frame%48===0)spawn();if(keys.left)player.x-=6;if(keys.right)player.x+=6;player.x=Math.max(0,Math.min(W-player.w,player.x));for(let i=items.length-1;i>=0;i--){const o=items[i];o.y+=o.vy;o.spin+=.07;const hit=o.y+o.r>=player.y&&o.y-o.r<=player.y+player.h&&o.x>=player.x-8&&o.x<=player.x+player.w+8;if(hit){if(o.bad){lives--;livesEl.textContent=lives;flash=10}else{score++;scoreEl.textContent=score}items.splice(i,1);if(lives<=0)running=false;continue}if(o.y>H+25){if(!o.bad){lives--;livesEl.textContent=lives;if(lives<=0)running=false}items.splice(i,1)}}}items.forEach(drawItem);drawPlayer();if(flash>0){ctx.fillStyle='rgba(255,40,160,.2)';ctx.fillRect(0,0,W,H);flash--}if(!running)overlay('GAME OVER','Score: '+score+'  •  Tap RESTART');else if(frame===0)overlay('POTATO DASH','Press START to play');requestAnimationFrame(tick)}
+function start(){reset()}
+function bindButton(id,dir){const el=document.getElementById(id);const on=e=>{e.preventDefault();keys[dir]=true},off=e=>{e.preventDefault();keys[dir]=false};el.addEventListener('pointerdown',on);['pointerup','pointercancel','pointerleave'].forEach(ev=>el.addEventListener(ev,off))}
+bindButton('left','left');bindButton('right','right');window.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();keys[e.key==='ArrowLeft'?'left':'right']=true}if(e.key===' '&&!running)start()});window.addEventListener('keyup',e=>{if(e.key==='ArrowLeft')keys.left=false;if(e.key==='ArrowRight')keys.right=false});
+c.addEventListener('pointermove',e=>{if(e.buttons){const r=c.getBoundingClientRect();player.x=(e.clientX-r.left)*W/r.width-player.w/2;player.x=Math.max(0,Math.min(W-player.w,player.x))}});
+startBtn.addEventListener('click',start);player={x:W/2-42,y:H-78,w:84,h:24};items=[];score=0;lives=3;running=false;frame=0;tick();
+})();
+</script></body></html>
