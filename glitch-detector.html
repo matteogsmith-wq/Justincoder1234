@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GLITCH DETECTOR.exe</title>
+<style>
+:root{color-scheme:dark;--green:#70ff9b;--dim:#86b99a;--bg:#07110c}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at top,#143522,var(--bg) 65%);color:#d9ffe4;font:16px ui-monospace,SFMono-Regular,Consolas,monospace;display:grid;place-items:center;padding:18px}
+main{width:min(720px,100%);border:1px solid #39865a;background:#07140ddd;box-shadow:0 0 35px #21ff7040;padding:clamp(16px,4vw,28px);border-radius:12px}
+h1{font-size:clamp(25px,7vw,42px);color:var(--green);text-shadow:0 0 12px #42ff86;margin:0 0 5px}.sub{color:var(--dim);font-size:13px;margin-bottom:22px}
+.panel{border:1px solid #28583a;background:#030a06;padding:16px;border-radius:8px;min-height:155px}
+#status{color:var(--green);margin-bottom:12px}.meter{height:9px;background:#183321;border-radius:20px;overflow:hidden;margin:12px 0}.fill{height:100%;width:0;background:var(--green);transition:width .25s}
+button{font:inherit;color:#07110c;background:var(--green);border:0;border-radius:6px;padding:13px 17px;font-weight:bold;cursor:pointer;margin:12px 8px 0 0}button:disabled{opacity:.45;cursor:default}
+#log{color:#9fc9ac;white-space:pre-wrap;line-height:1.6;min-height:95px;margin-top:14px;font-size:13px}
+.stats{display:flex;gap:20px;flex-wrap:wrap;color:#a6d9b6;font-size:13px;margin-top:14px}
+.glitch{animation:flicker .12s steps(2) 4}@keyframes flicker{50%{transform:translateX(2px);filter:hue-rotate(100deg)}}
+footer{color:#577d63;font-size:11px;margin-top:20px}
+</style>
+</head>
+<body>
+<main id="app">
+<h1>GLITCH DETECTOR.exe</h1>
+<div class="sub">BUILD 01 // REALITY INTEGRITY MONITOR</div>
+<div class="panel">
+<div id="status">SYSTEM READY. Awaiting scan command.</div>
+<div class="meter"><div class="fill" id="fill"></div></div>
+<div id="log">> Connection stable
+> No scan performed
+> Tip: scan the system to reveal hidden signals.</div>
+</div>
+<div class="stats"><span>SCAN: <b id="scans">0</b></span><span>ANOMALIES: <b id="found">0</b></span><span>INTEGRITY: <b id="integrity">100%</b></span></div>
+<button id="scan">RUN SYSTEM SCAN</button><button id="reset">RESET</button>
+<footer>NOTICE: If the screen starts acting strange, the detector is working. Probably.</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let scans=0,found=0,busy=false,secret=false;
+const messages=[
+["MINOR PIXEL DRIFT","A pixel moved when nobody was looking."],
+["UNKNOWN SIGNAL","A tiny signal answered the scan."],
+["MEMORY ECHO","The system remembers a file that is not here."],
+["DUPLICATE SHADOW","One shadow appears to have two copies."],
+["TIME DESYNC","The clock skipped a beat."]
+];
+function scan(){
+ if(busy)return;busy=true;$("scan").disabled=true;scans++;$("scans").textContent=scans;
+ let p=0;$("status").textContent="SCANNING...";$("log").textContent="> Reading system sectors...";$("fill").style.width="0%";
+ const timer=setInterval(()=>{
+  p+=10;$("fill").style.width=p+"%";
+  if(p>=100){clearInterval(timer);busy=false;$("scan").disabled=false;
+   const anomaly=Math.random()<.78;
+   if(anomaly){found++;const m=messages[Math.floor(Math.random()*messages.length)];$("status").textContent="⚠ ANOMALY DETECTED: "+m[0];$("log").textContent="> "+m[1]+"\n> Signal recorded. Keep investigating.";$("app").classList.add("glitch");setTimeout(()=>$("app").classList.remove("glitch"),500)}
+   else{$("status").textContent="SCAN COMPLETE: NO ANOMALIES";$("log").textContent="> All visible sectors appear stable.\n> That is almost suspicious."}
+   $("found").textContent=found;$("integrity").textContent=Math.max(0,100-found*7)+"%";
+   if(scans>=5&&!secret){secret=true;$("log").textContent+="\n> SECRET MESSAGE UNLOCKED: THE POTATO WAS NEVER THE ROOT. IT WAS THE LOCK."}
+  }
+ },90);
+}
+$("scan").addEventListener("click",scan);
+$("reset").addEventListener("click",()=>{scans=0;found=0;busy=false;secret=false;$("scans").textContent="0";$("found").textContent="0";$("integrity").textContent="100%";$("fill").style.width="0%";$("status").textContent="SYSTEM READY. Awaiting scan command.";$("log").textContent="> Connection stable\n> No scan performed";$("scan").disabled=false});
+</script>
+</body>
+</html>
