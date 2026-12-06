@@ -6,45 +6,61 @@
 <meta name="theme-color" content="#07110d">
 <title>POTATO.exe — System Console</title>
 <style>
-:root{color-scheme:dark;--green:#70ff9a;--dim:#8ba995;--bg:#050b08}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at top,#102719 0,#050b08 58%);color:#d9ffe3;font:15px ui-monospace,SFMono-Regular,Consolas,monospace;display:grid;place-items:center;padding:18px}
+:root{color-scheme:dark;--green:#70ff9a;--dim:#8ba995}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at top,#102719 0,#050b08 58%);color:#d9ffe3;font:15px ui-monospace,SFMono-Regular,Consolas,monospace;display:grid;place-items:center;padding:12px}
 main{width:min(760px,100%);border:1px solid #28583a;border-radius:16px;overflow:hidden;background:#07110df2;box-shadow:0 0 50px #20ff6730}
-header{padding:17px 20px;border-bottom:1px solid #28583a;display:flex;justify-content:space-between;gap:10px;align-items:center}
-h1{font-size:18px;letter-spacing:2px;margin:0;color:var(--green)}.status{font-size:11px;color:var(--green)}
-#screen{height:min(55vh,440px);min-height:270px;overflow:auto;padding:18px;line-height:1.6}
+header{padding:16px;border-bottom:1px solid #28583a;display:flex;justify-content:space-between;gap:8px;align-items:center}
+h1{font-size:18px;letter-spacing:2px;margin:0;color:var(--green)}.status{font-size:10px;color:var(--green)}
+#screen{height: min(42vh,340px);min-height:220px;overflow:auto;padding:16px;line-height:1.6}
 .line{white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 8px}.system{color:var(--dim)}.good{color:var(--green)}.warn{color:#ffd479}.secret{color:#d4a7ff}
-form{display:flex;gap:10px;padding:14px 16px;border-top:1px solid #28583a;background:#091710}
-.prompt{color:var(--green);align-self:center}input{min-width:0;flex:1;background:transparent;border:0;outline:0;color:#fff;font:inherit}button{background:#143d24;border:1px solid #3a9855;color:var(--green);padding:10px 14px;border-radius:8px;font:inherit}
-footer{padding:0 18px 16px;color:#718c79;font-size:11px}
+.command-area{padding:14px;border-top:1px solid #28583a;background:#091710}
+.hint{font-size:12px;color:var(--dim);margin:0 0 12px}
+.buttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+button{min-height:50px;background:#143d24;border:1px solid #3a9855;color:var(--green);padding:12px 8px;border-radius:9px;font:inherit;font-size:13px;touch-action:manipulation}
+button:active{background:#24683b;transform:scale(.98)}
+button.secret-button{border-color:#8b5bc0;color:#e2c5ff;background:#28183a}
+footer{padding:0 16px 14px;color:#718c79;font-size:10px}
+@media(min-width:560px){.buttons{grid-template-columns:repeat(3,minmax(0,1fr))}#screen{height:340px}}
 </style>
 </head>
 <body>
 <main>
 <header><h1>🥔 POTATO.exe</h1><span class="status">● SYSTEM ONLINE</span></header>
 <section id="screen" aria-live="polite">
-<p class="line good">POTATO SYSTEMS [Version 1.0.0]</p>
-<p class="line system">A tiny terminal with a few secrets hidden inside.</p>
-<p class="line system">Type <b>help</b> to see available commands.</p>
+<p class="line good">POTATO SYSTEMS [Version 1.0.1]</p>
+<p class="line system">Touch a command below. No typing required.</p>
+<p class="line system">Some commands are hiding secrets...</p>
 </section>
-<form id="terminal"><span class="prompt">root@potato:~$</span><input id="cmd" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Terminal command"><button>Run</button></form>
-<footer>TIP: not every command is listed in HELP.</footer>
+<section class="command-area">
+<p class="hint">TAP A COMMAND TO RUN IT ↓</p>
+<div class="buttons">
+<button data-command="help">❔ HELP</button>
+<button data-command="status">📊 STATUS</button>
+<button data-command="scan">🔎 SCAN</button>
+<button data-command="about">💾 ABOUT</button>
+<button data-command="time">🕒 TIME</button>
+<button data-command="glitch">⚡ GLITCH</button>
+<button data-command="unlock root" class="secret-button">🔐 UNLOCK ROOT</button>
+<button data-command="read omega.log" class="secret-button">📂 READ OMEGA.LOG</button>
+<button data-command="clear">🧹 CLEAR SCREEN</button>
+</div>
+</section>
+<footer>SECRET HINT: the root is more important than it looks.</footer>
 </main>
 <script>
-const screen=document.querySelector('#screen'),input=document.querySelector('#cmd');
-let unlocked=false,glitch=false,history=[];
+const screen=document.querySelector('#screen');
+let unlocked=false,glitch=false;
 function print(text,kind=''){const p=document.createElement('p');p.className='line '+kind;p.textContent=text;screen.appendChild(p);screen.scrollTop=screen.scrollHeight}
 const commands={
-help(){print('COMMANDS: help, status, scan, about, clear, time','system');},
+help(){print('AVAILABLE: HELP, STATUS, SCAN, ABOUT, TIME, GLITCH, CLEAR','system');print('There are hidden commands too.','secret');},
 status(){print('CORE: stable  |  MEMORY: potato-shaped  |  REALITY: mostly intact','good');},
-scan(){print('Scanning local pretend-reality...');setTimeout(()=>print('3 anomalies detected. 2 are probably potatoes.','warn'),250);},
+scan(){print('Scanning pretend-reality...');setTimeout(()=>print('3 anomalies detected. 2 are probably potatoes.','warn'),250);},
 about(){print('POTATO.exe is a fictional mini terminal. Nothing on your device is being scanned.','system');},
-clear(){screen.innerHTML='';},
-time(){print(new Date().toLocaleTimeString(),'system');}
+time(){print(new Date().toLocaleTimeString(),'system');},
+clear(){screen.innerHTML='';print('SCREEN CLEARED. The logs remain...','system');}
 };
-document.querySelector('#terminal').addEventListener('submit',e=>{
- e.preventDefault();const raw=input.value.trim();if(!raw)return;
- print('root@potato:~$ '+raw);input.value='';history.push(raw);
- const c=raw.toLowerCase();
+function runCommand(c){
+ print('root@potato:~$ '+c,'system');
  if(commands[c]){commands[c]();return;}
  if(c==='unlock root'){
   if(!unlocked){unlocked=true;print('ROOT ACCESS GRANTED. A hidden file has appeared.','good');print('THE POTATO WAS NEVER THE ROOT. IT WAS THE LOCK.','secret');}
@@ -52,9 +68,11 @@ document.querySelector('#terminal').addEventListener('submit',e=>{
  }else if(c==='glitch'){
   glitch=!glitch;document.body.style.filter=glitch?'hue-rotate(115deg) contrast(1.2)':'';print(glitch?'REALITY FILTER: CORRUPTED':'REALITY FILTER: RESTORED',glitch?'warn':'good');
  }else if(c==='read omega.log'){
-  print(unlocked?'OMEGA.LOG: “If you can read this, the backup is awake.”':'ACCESS DENIED — try finding root access first.',unlocked?'secret':'warn');
- }else if(c==='sudo make me a sandwich')print('🥪 Permission accepted. Sandwich.exe has been imagined.','good');
- else print('Unknown command: '+raw+'  (try HELP)','warn');
+  print(unlocked?'OMEGA.LOG: “If you can read this, the backup is awake.”':'ACCESS DENIED — unlock root first.',''+(unlocked?'secret':'warn'));
+ }
+}
+document.querySelectorAll('button[data-command]').forEach(button=>{
+ button.addEventListener('click',()=>runCommand(button.dataset.command));
 });
 </script>
 </body>
